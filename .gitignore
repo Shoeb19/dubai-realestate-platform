@@ -1,0 +1,19 @@
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Secrets
+.env
+
+# Uploads
+backend/uploads/
+
+# OS
+.DS_Store
