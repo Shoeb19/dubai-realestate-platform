@@ -7,6 +7,31 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+
+let accessToken: string | null =
+  localStorage.getItem("access_token");
+export const hasAccessToken = () => {
+  return Boolean(accessToken);
+};
+
+export const setAccessToken = (token: string) => {
+  accessToken = token;
+
+  localStorage.setItem("access_token", token);
+};
+export const clearAccessToken = () => {
+  accessToken = null;
+
+  localStorage.removeItem("access_token");
+};
+
+api.interceptors.request.use((config) => {
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
+  }
+
+  return config;
+});
 export const loginUser = async (
     email: string,
     password: string

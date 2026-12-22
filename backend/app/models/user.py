@@ -1,5 +1,13 @@
 
-from sqlalchemy import Boolean, Column, DateTime, Integer, String
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+)
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
 from app.core.database import Base
@@ -16,8 +24,14 @@ class User(Base):
 
     hashed_password = Column(String(255), nullable=False)
 
-    role = Column(String(50), default="agent", nullable=False)
+    role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
+
+    role = relationship("Role", back_populates="users")
 
     is_active = Column(Boolean, default=True, nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    refresh_tokens = relationship("RefreshToken", back_populates="user")
+
+    audit_logs = relationship("AuditLog", back_populates="user")

@@ -116,3 +116,72 @@
   font-size: 30px;
   margin-top: 15px;
 }
+
+
+
+/* =========================
+   DUBAI REALTY LOGIN PAGE
+========================= */
+
+.login-card {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(rgba(5, 12, 25, 0.78), rgba(5, 12, 25, 0.88)),
+    url("/dubai-skyline.jpg") center / cover no-repeat;
+
+  color: #ffffff;
+}
+
+.login-card form {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  background: rgba(17, 24, 39, 0.92);
+  border: 1px solid #8b7447;
+  border-radius: 8px;
+  color: white;
+  font-size: 15px;
+}
+
+.login-card input::placeholder {
+  color: #b5b5b5;
+}
+
+.login-card input:focus {
+  outline: none;
+  border-color: #d6b36a;
+}
+
+.login-card button {
+  padding: 14px;
+  background: #d6b36a;
+  color: #0b1120;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-card a {
+  color: #d6b36a;
+  text-decoration: none;
+}
+
+

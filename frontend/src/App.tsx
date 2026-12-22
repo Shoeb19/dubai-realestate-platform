@@ -1,7 +1,12 @@
 
 import { useState } from "react";
 import "./App.css";
-import { loginUser } from "./api/client";
+import {
+  loginUser,
+  setAccessToken,
+  hasAccessToken,
+  clearAccessToken
+} from "./api/client";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +14,8 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  useNavigate
+  useNavigate,
+  Navigate
 } from "react-router-dom";
 
 const loginSchema = z.object({
@@ -87,7 +93,9 @@ async function handleLogin(data: LoginInput) {
 
     console.log("Login response:", response);
 
-   navigate("/dashboard");
+setAccessToken(response.access_token);
+
+navigate("/dashboard");
 
   } catch (error) {
     console.error("Login failed:", error);
@@ -139,6 +147,12 @@ function LoginPage() {
   );
 }
 function Dashboard() {
+  const navigate = useNavigate();
+
+function handleLogout() {
+  clearAccessToken();
+  navigate("/login");
+}
   return (
     <div className="dashboard-container">
       <aside className="dashboard-sidebar">
@@ -160,6 +174,9 @@ function Dashboard() {
         <header className="dashboard-header">
           <h2>Dashboard Overview</h2>
           <span>Welcome back, Admin</span>
+          <button onClick={handleLogout}>
+            Logout
+          </button>
         </header>
 
         <section className="dashboard-content">
@@ -192,14 +209,40 @@ function Dashboard() {
     </div>
   );
 }
+function ProtectedRoute({
+  children
+}: {
+  children: React.ReactNode
+}) {
+  if (!hasAccessToken()) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="*" element={<LoginPage />} />
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="*"
+          element={<LoginPage />}
+        />
       </Routes>
     </BrowserRouter>
   );

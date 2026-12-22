@@ -1,10 +1,28 @@
-def authenticate_user(email: str, password: str):
+from sqlalchemy.orm import Session
 
-    if email == "admin@demo.ae" and password == "Admin@123":
-        return {
-            "email": email,
-            "role": "admin",
-            "is_active": True
-        }
+from app.models import User
+from app.security import verify_password
 
-    return None
+
+def authenticate_user(
+    db: Session,
+    email: str,
+    password: str
+):
+    user = db.query(User).filter(
+        User.email == email.lower()
+    ).first()
+
+    if not user:
+        return None
+
+    if not user.is_active:
+        return None
+
+    if not verify_password(
+        password,
+        user.hashed_password
+    ):
+        return None
+
+    return user
