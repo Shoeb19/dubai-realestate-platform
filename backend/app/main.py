@@ -8,7 +8,10 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, require_permission
 
+from app.models import Role
+
 from app.services.auth_service import authenticate_user
+
 from app.services.token_service import (
     store_refresh_token,
     get_valid_refresh_token,
@@ -33,13 +36,17 @@ from app.services.employee_service import (
     update_employee
 )
 
+
 app = FastAPI(
     title="Dubai Real Estate Platform API",
     version="0.1.0"
 )
 
 
-# CORS configuration
+# ==================================
+# CORS CONFIGURATION
+# ==================================
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS.split(","),
@@ -49,13 +56,19 @@ app.add_middleware(
 )
 
 
-# Health check
+# ==================================
+# HEALTH CHECK
+# ==================================
+
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
 
 
-# Home
+# ==================================
+# HOME
+# ==================================
+
 @app.get("/")
 def home():
     return {
@@ -64,23 +77,27 @@ def home():
     }
 
 
-# Login request
+# ==================================
+# AUTHENTICATION SCHEMAS
+# ==================================
+
 class LoginRequest(BaseModel):
     email: str
     password: str
 
 
-# Refresh request
 class RefreshRequest(BaseModel):
     refresh_token: str
 
 
-# Logout request
 class LogoutRequest(BaseModel):
     refresh_token: str
 
 
-# Login endpoint
+# ==================================
+# LOGIN
+# ==================================
+
 @app.post("/api/auth/login")
 def login(
     data: LoginRequest,
@@ -122,7 +139,10 @@ def login(
     }
 
 
-# Refresh token endpoint
+# ==================================
+# REFRESH TOKEN
+# ==================================
+
 @app.post("/api/auth/refresh")
 def refresh_access_token(
     data: RefreshRequest,
@@ -166,7 +186,10 @@ def refresh_access_token(
     }
 
 
-# Logout endpoint
+# ==================================
+# LOGOUT
+# ==================================
+
 @app.post("/api/auth/logout")
 def logout(
     data: LogoutRequest,
@@ -190,7 +213,10 @@ def logout(
     }
 
 
-# Current logged-in user endpoint
+# ==================================
+# CURRENT USER
+# ==================================
+
 @app.get("/api/auth/me")
 def get_me(
     current_user=Depends(get_current_user)
@@ -204,7 +230,30 @@ def get_me(
     }
 
 
-# RBAC test endpoint
+# ==================================
+# ROLE MANAGEMENT API
+# ==================================
+
+@app.get("/api/roles")
+def get_roles(
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:read"))
+):
+    roles = db.query(Role).all()
+
+    return [
+        {
+            "id": role.id,
+            "name": role.name
+        }
+        for role in roles
+    ]
+
+
+# ==================================
+# RBAC TEST APIs
+# ==================================
+
 @app.get("/api/test/users")
 def test_users_permission(
     current_user=Depends(require_permission("users:read"))
@@ -214,7 +263,8 @@ def test_users_permission(
         "user": current_user.full_name,
         "role": current_user.role.name
     }
-# Test users:delete permission
+
+
 @app.delete("/api/test/users")
 def test_delete_users_permission(
     current_user=Depends(require_permission("users:delete"))
@@ -224,11 +274,11 @@ def test_delete_users_permission(
         "user": current_user.full_name,
         "role": current_user.role.name
     }
-    
-    
-# ==============================
+
+
+# ==================================
 # EMPLOYEE MANAGEMENT APIs
-# ==============================
+# ==================================
 
 # Create employee
 @app.post(
@@ -317,6 +367,7 @@ def update_employee_api(
 
     return updated_employee
 
+
 # Deactivate employee
 @app.patch("/api/employees/{employee_id}/deactivate")
 def deactivate_employee_api(
@@ -342,8 +393,8 @@ def deactivate_employee_api(
         "employee_id": employee.id,
         "is_active": employee.is_active
     }
-    
-    
+
+
 # Reactivate employee
 @app.patch("/api/employees/{employee_id}/reactivate")
 def reactivate_employee_api(
@@ -369,5 +420,3 @@ def reactivate_employee_api(
         "employee_id": employee.id,
         "is_active": employee.is_active
     }
-
-    

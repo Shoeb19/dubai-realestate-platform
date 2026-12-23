@@ -1,4 +1,7 @@
-/* DASHBOARD THEME */
+
+/* =========================
+   GLOBAL DASHBOARD THEME
+========================= */
 
 .dashboard-container {
   display: flex;
@@ -6,8 +9,6 @@
   background: #0b1120;
   color: #ffffff;
 }
-
-/* SIDEBAR */
 
 .dashboard-sidebar {
   width: 250px;
@@ -47,7 +48,10 @@
   color: #d6b36a;
 }
 
-/* MAIN CONTENT */
+
+/* =========================
+   DASHBOARD MAIN CONTENT
+========================= */
 
 .dashboard-main {
   flex: 1;
@@ -85,7 +89,10 @@
   margin-bottom: 30px;
 }
 
-/* STATISTICS CARDS */
+
+/* =========================
+   STATISTICS CARDS
+========================= */
 
 .stats-grid {
   display: grid;
@@ -118,65 +125,41 @@
 }
 
 
+/* =========================
+   DUBAI SKYLINE LOGIN PAGE
+========================= */
+
+.login-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(
+      rgba(5, 12, 25, 0.65),
+      rgba(5, 12, 25, 0.82)
+    ),
+    url("/dubai-skyline.jpg") center / cover no-repeat;
+}
+
 
 /* =========================
-   DUBAI REALTY LOGIN PAGE
+   LOGIN CARD
 ========================= */
 
 .login-card {
-  min-height: 100vh;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 30px;
-  box-sizing: border-box;
-
-  background:
-    linear-gradient(rgba(5, 12, 25, 0.78), rgba(5, 12, 25, 0.88)),
-    url("/dubai-skyline.jpg") center / cover no-repeat;
-
+  max-width: 420px;
+  border: 1px solid rgba(214, 179, 106, 0.4);
+  border-radius: 14px;
   color: #ffffff;
+  backdrop-filter: blur(12px);
 }
 
-.login-card form {
-  width: 100%;
-  max-width: 390px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 25px;
-}
 
-.login-card input {
-  width: 100%;
-  padding: 15px;
-  box-sizing: border-box;
-  background: rgba(17, 24, 39, 0.92);
-  border: 1px solid #8b7447;
-  border-radius: 8px;
-  color: white;
-  font-size: 15px;
-}
-
-.login-card input::placeholder {
-  color: #b5b5b5;
-}
-
-.login-card input:focus {
-  outline: none;
-  border-color: #d6b36a;
-}
+/* =========================
+   LOGIN BUTTON
+========================= */
 
 .login-card button {
-  padding: 14px;
-  background: #d6b36a;
-  color: #0b1120;
-  border: none;
-  border-radius: 8px;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .login-card a {
@@ -185,3 +168,18 @@
 }
 
 
+/* =========================
+   RESPONSIVE DASHBOARD
+========================= */
+
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
