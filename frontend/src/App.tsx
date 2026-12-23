@@ -27,6 +27,7 @@ import './App.css'
 import { useAuth } from './context/AuthContext'
 import AppLayout from './layouts/AppLayout'
 import EmployeesPage from './pages/EmployeesPage'
+import PropertiesPage from './pages/PropertiesPage'
 
 
 // Login validation
@@ -240,7 +241,7 @@ export default function App() {
 
         <Route
           path="/properties"
-          element={<ModulePage title="Property Management" />}
+          element={<PropertiesPage />}
         />
 
         <Route

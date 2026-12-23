@@ -36,6 +36,21 @@ from app.services.employee_service import (
     update_employee
 )
 
+# Property imports
+from app.schemas.property import (
+    PropertyCreate,
+    PropertyUpdate,
+    PropertyResponse
+)
+
+from app.services.property_service import (
+    create_property,
+    get_all_properties,
+    get_property_by_id,
+    update_property,
+    delete_property
+)
+
 
 app = FastAPI(
     title="Dubai Real Estate Platform API",
@@ -280,7 +295,6 @@ def test_delete_users_permission(
 # EMPLOYEE MANAGEMENT APIs
 # ==================================
 
-# Create employee
 @app.post(
     "/api/employees",
     response_model=EmployeeResponse
@@ -301,7 +315,6 @@ def create_employee_api(
     return employee
 
 
-# Get all employees
 @app.get(
     "/api/employees",
     response_model=list[EmployeeResponse]
@@ -313,7 +326,6 @@ def get_employees_api(
     return get_all_employees(db)
 
 
-# Get employee by ID
 @app.get(
     "/api/employees/{employee_id}",
     response_model=EmployeeResponse
@@ -334,7 +346,6 @@ def get_employee_api(
     return employee
 
 
-# Update employee
 @app.put(
     "/api/employees/{employee_id}",
     response_model=EmployeeResponse
@@ -368,7 +379,6 @@ def update_employee_api(
     return updated_employee
 
 
-# Deactivate employee
 @app.patch("/api/employees/{employee_id}/deactivate")
 def deactivate_employee_api(
     employee_id: int,
@@ -395,7 +405,6 @@ def deactivate_employee_api(
     }
 
 
-# Reactivate employee
 @app.patch("/api/employees/{employee_id}/reactivate")
 def reactivate_employee_api(
     employee_id: int,
@@ -419,4 +428,103 @@ def reactivate_employee_api(
         "message": "Employee reactivated successfully",
         "employee_id": employee.id,
         "is_active": employee.is_active
+    }
+
+
+# ==================================
+# PROPERTY MANAGEMENT APIs
+# ==================================
+
+# Create property
+@app.post(
+    "/api/properties",
+    response_model=PropertyResponse
+)
+def create_property_api(
+    property_data: PropertyCreate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("properties:create"))
+):
+    property = create_property(db, property_data)
+
+    return property
+
+
+# Get all properties
+@app.get(
+    "/api/properties",
+    response_model=list[PropertyResponse]
+)
+def get_properties_api(
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("properties:read"))
+):
+    return get_all_properties(db)
+
+
+# Get property by ID
+@app.get(
+    "/api/properties/{property_id}",
+    response_model=PropertyResponse
+)
+def get_property_api(
+    property_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("properties:read"))
+):
+    property = get_property_by_id(db, property_id)
+
+    if property is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Property not found"
+        )
+
+    return property
+
+
+# Update property
+@app.put(
+    "/api/properties/{property_id}",
+    response_model=PropertyResponse
+)
+def update_property_api(
+    property_id: int,
+    property_data: PropertyUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("properties:update"))
+):
+    property = update_property(
+        db,
+        property_id,
+        property_data
+    )
+
+    if property is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Property not found"
+        )
+
+    return property
+
+
+# Delete property
+@app.delete("/api/properties/{property_id}")
+def delete_property_api(
+    property_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("properties:delete"))
+):
+    property = delete_property(db, property_id)
+
+    if property is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Property not found"
+        )
+
+    return {
+        "message": "Property deleted successfully",
+        "property_id": property_id
     }
