@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, require_permission
 
 from app.services.auth_service import authenticate_user
 from app.services.token_service import (
@@ -20,6 +20,18 @@ from app.security import (
     create_refresh_token
 )
 
+from app.schemas.employee import (
+    EmployeeCreate,
+    EmployeeUpdate,
+    EmployeeResponse
+)
+
+from app.services.employee_service import (
+    create_employee,
+    get_all_employees,
+    get_employee_by_id,
+    update_employee
+)
 
 app = FastAPI(
     title="Dubai Real Estate Platform API",
@@ -190,3 +202,172 @@ def get_me(
         "role": current_user.role.name.lower(),
         "is_active": current_user.is_active
     }
+
+
+# RBAC test endpoint
+@app.get("/api/test/users")
+def test_users_permission(
+    current_user=Depends(require_permission("users:read"))
+):
+    return {
+        "message": "You have permission to view users",
+        "user": current_user.full_name,
+        "role": current_user.role.name
+    }
+# Test users:delete permission
+@app.delete("/api/test/users")
+def test_delete_users_permission(
+    current_user=Depends(require_permission("users:delete"))
+):
+    return {
+        "message": "You have permission to delete users",
+        "user": current_user.full_name,
+        "role": current_user.role.name
+    }
+    
+    
+# ==============================
+# EMPLOYEE MANAGEMENT APIs
+# ==============================
+
+# Create employee
+@app.post(
+    "/api/employees",
+    response_model=EmployeeResponse
+)
+def create_employee_api(
+    employee_data: EmployeeCreate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:create"))
+):
+    employee = create_employee(db, employee_data)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already exists or role is invalid"
+        )
+
+    return employee
+
+
+# Get all employees
+@app.get(
+    "/api/employees",
+    response_model=list[EmployeeResponse]
+)
+def get_employees_api(
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:read"))
+):
+    return get_all_employees(db)
+
+
+# Get employee by ID
+@app.get(
+    "/api/employees/{employee_id}",
+    response_model=EmployeeResponse
+)
+def get_employee_api(
+    employee_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:read"))
+):
+    employee = get_employee_by_id(db, employee_id)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    return employee
+
+
+# Update employee
+@app.put(
+    "/api/employees/{employee_id}",
+    response_model=EmployeeResponse
+)
+def update_employee_api(
+    employee_id: int,
+    employee_data: EmployeeUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:update"))
+):
+    employee = get_employee_by_id(db, employee_id)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    updated_employee = update_employee(
+        db,
+        employee,
+        employee_data
+    )
+
+    if updated_employee is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already exists or role is invalid"
+        )
+
+    return updated_employee
+
+# Deactivate employee
+@app.patch("/api/employees/{employee_id}/deactivate")
+def deactivate_employee_api(
+    employee_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:update"))
+):
+    employee = get_employee_by_id(db, employee_id)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    employee.is_active = False
+
+    db.commit()
+    db.refresh(employee)
+
+    return {
+        "message": "Employee deactivated successfully",
+        "employee_id": employee.id,
+        "is_active": employee.is_active
+    }
+    
+    
+# Reactivate employee
+@app.patch("/api/employees/{employee_id}/reactivate")
+def reactivate_employee_api(
+    employee_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:update"))
+):
+    employee = get_employee_by_id(db, employee_id)
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    employee.is_active = True
+
+    db.commit()
+    db.refresh(employee)
+
+    return {
+        "message": "Employee reactivated successfully",
+        "employee_id": employee.id,
+        "is_active": employee.is_active
+    }
+
+    
