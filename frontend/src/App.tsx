@@ -13,7 +13,6 @@ import {
   Button,
   Card,
   CardContent,
-  Grid,
   Typography,
   TextField,
 } from '@mui/material'
@@ -26,11 +25,18 @@ import './App.css'
 
 import { useAuth } from './context/AuthContext'
 import AppLayout from './layouts/AppLayout'
+
 import EmployeesPage from './pages/EmployeesPage'
 import PropertiesPage from './pages/PropertiesPage'
+import LeadsPage from './pages/LeadsPage'
+import CustomersPage from './pages/CustomersPage'
+import DashboardPage from './pages/DashboardPage'
+import ReportsPage from './pages/ReportsPage'
 
+// ==================================
+// LOGIN VALIDATION
+// ==================================
 
-// Login validation
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -38,8 +44,10 @@ const loginSchema = z.object({
 
 type LoginInput = z.infer<typeof loginSchema>
 
+// ==================================
+// LOGIN PAGE
+// ==================================
 
-// Login page
 function LoginPage() {
   const navigate = useNavigate()
   const { login } = useAuth()
@@ -87,15 +95,23 @@ function LoginPage() {
         <CardContent sx={{ p: 4 }}>
           <Typography
             variant="h5"
-            fontWeight="bold"
             color="primary"
-            textAlign="center"
-            mb={3}
+            sx={{
+              fontWeight: 'bold',
+              textAlign: 'center',
+              mb: 3,
+            }}
           >
             Dubai Realty CRM
           </Typography>
 
-          <Typography variant="h6" textAlign="center" mb={3}>
+          <Typography
+            variant="h6"
+            sx={{
+              textAlign: 'center',
+              mb: 3,
+            }}
+          >
             Welcome back
           </Typography>
 
@@ -108,7 +124,9 @@ function LoginPage() {
               label="Email"
               type="email"
               margin="normal"
-              InputLabelProps={{ shrink: true }}
+              slotProps={{
+                inputLabel: { shrink: true },
+              }}
               {...register('email')}
               error={Boolean(errors.email)}
               helperText={errors.email?.message}
@@ -119,7 +137,9 @@ function LoginPage() {
               label="Password"
               type="password"
               margin="normal"
-              InputLabelProps={{ shrink: true }}
+              slotProps={{
+                inputLabel: { shrink: true },
+              }}
               {...register('password')}
               error={Boolean(errors.password)}
               helperText={errors.password?.message}
@@ -141,65 +161,34 @@ function LoginPage() {
   )
 }
 
+// ==================================
+// TEMPORARY MODULE PAGES
+// ==================================
 
-// Dashboard page
-function DashboardPage() {
-  const stats = [
-    { title: 'Total Properties', value: '248' },
-    { title: 'Active Listings', value: '186' },
-    { title: 'Total Leads', value: '1,240' },
-    { title: 'Closed Deals', value: '86' },
-  ]
-
-  return (
-    <Box>
-      <Typography variant="h4" fontWeight="bold" mb={1}>
-        Dashboard Overview
-      </Typography>
-
-      <Typography color="text.secondary" mb={4}>
-        Welcome back! Here's what's happening with your business today.
-      </Typography>
-
-      <Grid container spacing={3}>
-        {stats.map((stat) => (
-          <Grid item xs={12} sm={6} md={3} key={stat.title}>
-            <Card>
-              <CardContent>
-                <Typography color="text.secondary">
-                  {stat.title}
-                </Typography>
-
-                <Typography variant="h4" fontWeight="bold" mt={1}>
-                  {stat.value}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
-  )
-}
-
-
-// Temporary module pages
 function ModulePage({ title }: { title: string }) {
   return (
     <Box>
-      <Typography variant="h4" fontWeight="bold">
+      <Typography
+        variant="h4"
+        sx={{ fontWeight: 'bold' }}
+      >
         {title}
       </Typography>
 
-      <Typography color="text.secondary" mt={2}>
+      <Typography
+        color="text.secondary"
+        sx={{ mt: 2 }}
+      >
         This module is coming soon.
       </Typography>
     </Box>
   )
 }
 
+// ==================================
+// PROTECTED ROUTE
+// ==================================
 
-// Protected route
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
 
@@ -214,8 +203,10 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   return children
 }
 
+// ==================================
+// PROTECTED DASHBOARD LAYOUT
+// ==================================
 
-// Protected dashboard layout
 function ProtectedLayout() {
   return (
     <ProtectedRoute>
@@ -224,15 +215,20 @@ function ProtectedLayout() {
   )
 }
 
+// ==================================
+// MAIN APPLICATION
+// ==================================
 
-// Main application
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<ProtectedLayout />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route
+          path="/dashboard"
+          element={<DashboardPage />}
+        />
 
         <Route
           path="/employees"
@@ -246,12 +242,17 @@ export default function App() {
 
         <Route
           path="/leads"
-          element={<ModulePage title="Lead Management" />}
+          element={<LeadsPage />}
         />
 
         <Route
           path="/customers"
-          element={<ModulePage title="Customer Management" />}
+          element={<CustomersPage />}
+        />
+
+        <Route
+          path="/reports"
+          element={<ReportsPage />}
         />
 
         <Route

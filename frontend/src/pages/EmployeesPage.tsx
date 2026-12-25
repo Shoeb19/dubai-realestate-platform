@@ -33,7 +33,6 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 
 import api from '../api/client'
 
-
 interface Employee {
   id: number
   full_name: string
@@ -42,12 +41,10 @@ interface Employee {
   is_active: boolean
 }
 
-
 interface Role {
   id: number
   name: string
 }
-
 
 interface EmployeeForm {
   full_name: string
@@ -55,7 +52,6 @@ interface EmployeeForm {
   password: string
   role_id: number | ''
 }
-
 
 function EmployeesPage() {
   const [employees, setEmployees] = useState<Employee[]>([])
@@ -79,7 +75,6 @@ function EmployeesPage() {
     role_id: '',
   })
 
-
   // Fetch employees
   async function fetchEmployees() {
     try {
@@ -94,7 +89,6 @@ function EmployeesPage() {
     }
   }
 
-
   // Fetch roles
   async function fetchRoles() {
     try {
@@ -106,12 +100,10 @@ function EmployeesPage() {
     }
   }
 
-
   useEffect(() => {
     fetchEmployees()
     fetchRoles()
   }, [])
-
 
   // Open Add Employee dialog
   function handleOpenAddDialog() {
@@ -129,7 +121,6 @@ function EmployeesPage() {
     setOpenDialog(true)
   }
 
-
   // Open Edit Employee dialog
   function handleOpenEditDialog(employee: Employee) {
     setEditingEmployee(employee)
@@ -146,7 +137,6 @@ function EmployeesPage() {
     setOpenDialog(true)
   }
 
-
   // Close dialog
   function handleCloseDialog() {
     if (isSaving) return
@@ -154,7 +144,6 @@ function EmployeesPage() {
     setOpenDialog(false)
     setFormError('')
   }
-
 
   // Update form fields
   function handleFormChange(
@@ -166,7 +155,6 @@ function EmployeesPage() {
       [field]: value,
     }))
   }
-
 
   // Save employee
   async function handleSaveEmployee() {
@@ -206,7 +194,6 @@ function EmployeesPage() {
         )
 
         setSuccessMessage('Employee updated successfully.')
-
       } else {
         await api.post('/api/employees', {
           full_name: form.full_name.trim(),
@@ -220,7 +207,6 @@ function EmployeesPage() {
 
       setOpenDialog(false)
       await fetchEmployees()
-
     } catch (error: any) {
       console.error('Failed to save employee:', error)
 
@@ -228,12 +214,10 @@ function EmployeesPage() {
         error.response?.data?.detail ||
         'Unable to save employee. Please try again.'
       )
-
     } finally {
       setIsSaving(false)
     }
   }
-
 
   // Activate or deactivate employee
   async function handleToggleEmployee(employee: Employee) {
@@ -260,7 +244,6 @@ function EmployeesPage() {
       )
 
       await fetchEmployees()
-
     } catch (error: any) {
       console.error('Failed to update employee status:', error)
 
@@ -271,10 +254,8 @@ function EmployeesPage() {
     }
   }
 
-
   return (
     <Box>
-
       {/* Page heading */}
       <Box
         sx={{
@@ -287,7 +268,10 @@ function EmployeesPage() {
         }}
       >
         <Box>
-          <Typography variant="h4" fontWeight="bold" mb={1}>
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 'bold', mb: 1 }}
+          >
             Employee Management
           </Typography>
 
@@ -305,7 +289,6 @@ function EmployeesPage() {
         </Button>
       </Box>
 
-
       {/* Success message */}
       {successMessage && (
         <Alert
@@ -317,17 +300,24 @@ function EmployeesPage() {
         </Alert>
       )}
 
-
       {/* Employee directory */}
       <Card>
         <CardContent>
-
-          <Typography variant="h6" fontWeight="bold" mb={3}>
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 'bold', mb: 3 }}
+          >
             Employee Directory
           </Typography>
 
           {isLoading && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                p: 4,
+              }}
+            >
               <CircularProgress />
             </Box>
           )}
@@ -341,7 +331,6 @@ function EmployeesPage() {
           {!isLoading && !error && (
             <TableContainer>
               <Table>
-
                 <TableHead>
                   <TableRow>
                     <TableCell>Employee ID</TableCell>
@@ -361,7 +350,6 @@ function EmployeesPage() {
 
                     return (
                       <TableRow key={employee.id}>
-
                         <TableCell>
                           {employee.id}
                         </TableCell>
@@ -387,7 +375,6 @@ function EmployeesPage() {
                         </TableCell>
 
                         <TableCell>
-
                           <Tooltip title="Edit employee">
                             <IconButton
                               color="primary"
@@ -421,9 +408,7 @@ function EmployeesPage() {
                                 : <CheckCircleIcon />}
                             </IconButton>
                           </Tooltip>
-
                         </TableCell>
-
                       </TableRow>
                     )
                   })}
@@ -435,16 +420,12 @@ function EmployeesPage() {
                       </TableCell>
                     </TableRow>
                   )}
-
                 </TableBody>
-
               </Table>
             </TableContainer>
           )}
-
         </CardContent>
       </Card>
-
 
       {/* Add / Edit Employee dialog */}
       <Dialog
@@ -458,7 +439,6 @@ function EmployeesPage() {
         </DialogTitle>
 
         <DialogContent>
-
           <Box
             sx={{
               display: 'flex',
@@ -467,7 +447,6 @@ function EmployeesPage() {
               mt: 1,
             }}
           >
-
             {formError && (
               <Alert severity="error">
                 {formError}
@@ -520,13 +499,10 @@ function EmployeesPage() {
                 </MenuItem>
               ))}
             </TextField>
-
           </Box>
-
         </DialogContent>
 
         <DialogActions sx={{ p: 2 }}>
-
           <Button
             onClick={handleCloseDialog}
             disabled={isSaving}
@@ -545,13 +521,10 @@ function EmployeesPage() {
                 ? 'Update Employee'
                 : 'Save Employee'}
           </Button>
-
         </DialogActions>
       </Dialog>
-
     </Box>
   )
 }
-
 
 export default EmployeesPage

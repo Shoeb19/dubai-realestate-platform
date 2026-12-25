@@ -5,3 +5,5 @@ from app.models.role_permission import RolePermission
 from app.models.refresh_token import RefreshToken
 from app.models.audit_log import AuditLog
 from app.models.property import Property
+from app.models.lead import Lead
+from app.models.customer import Customer

@@ -20,65 +20,36 @@ import {
   Groups,
   Settings,
   Logout,
+  Assessment,
 } from '@mui/icons-material'
 
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../context/AuthContext'
 
-
 const drawerWidth = 250
 
-
 const menuItems = [
-  {
-    label: 'Dashboard',
-    path: '/dashboard',
-    icon: <Dashboard />,
-  },
-  {
-    label: 'Employees',
-    path: '/employees',
-    icon: <People />,
-  },
-  {
-    label: 'Properties',
-    path: '/properties',
-    icon: <Home />,
-  },
-  {
-    label: 'Leads',
-    path: '/leads',
-    icon: <PersonSearch />,
-  },
-  {
-    label: 'Customers',
-    path: '/customers',
-    icon: <Groups />,
-  },
-  {
-    label: 'Settings',
-    path: '/settings',
-    icon: <Settings />,
-  },
+  { label: 'Dashboard', path: '/dashboard', icon: <Dashboard /> },
+  { label: 'Employees', path: '/employees', icon: <People /> },
+  { label: 'Properties', path: '/properties', icon: <Home /> },
+  { label: 'Leads', path: '/leads', icon: <PersonSearch /> },
+  { label: 'Customers', path: '/customers', icon: <Groups /> },
+  { label: 'Reports', path: '/reports', icon: <Assessment /> },
+  { label: 'Settings', path: '/settings', icon: <Settings /> },
 ]
-
 
 function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
-
 
   async function handleLogout() {
     await logout()
     navigate('/login')
   }
 
-
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-
-      {/* Top Header */}
       <AppBar
         position="fixed"
         sx={{
@@ -90,16 +61,17 @@ function AppLayout() {
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between' }}>
-
           <Typography variant="h6" sx={{ color: '#C9A45C' }}>
             Dubai Realty CRM
           </Typography>
 
-          {/* Logged-in User Details */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-
             <Box sx={{ textAlign: 'right' }}>
-              <Typography variant="body2" color="white" fontWeight="bold">
+              <Typography
+                variant="body2"
+                color="white"
+                sx={{ fontWeight: 'bold' }}
+              >
                 {user?.full_name || 'Employee'}
               </Typography>
 
@@ -124,13 +96,10 @@ function AppLayout() {
             >
               Logout
             </Button>
-
           </Box>
         </Toolbar>
       </AppBar>
 
-
-      {/* Sidebar */}
       <Drawer
         variant="permanent"
         sx={{
@@ -146,7 +115,13 @@ function AppLayout() {
         }}
       >
         <Toolbar>
-          <Typography variant="h6" fontWeight="bold" color="#C9A45C">
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 'bold',
+              color: '#C9A45C',
+            }}
+          >
             DUBAI REALTY
           </Typography>
         </Toolbar>
@@ -162,12 +137,10 @@ function AppLayout() {
                 my: 0.5,
                 borderRadius: 2,
                 color: '#B0BEC5',
-
                 '&.active': {
                   bgcolor: '#263746',
                   color: '#C9A45C',
                 },
-
                 '&:hover': {
                   bgcolor: '#1B2733',
                 },
@@ -183,8 +156,6 @@ function AppLayout() {
         </List>
       </Drawer>
 
-
-      {/* Main Content */}
       <Box
         component="main"
         sx={{
@@ -195,13 +166,10 @@ function AppLayout() {
         }}
       >
         <Toolbar />
-
         <Outlet />
       </Box>
-
     </Box>
   )
 }
-
 
 export default AppLayout

@@ -32,7 +32,6 @@ import DeleteIcon from '@mui/icons-material/Delete'
 
 import api from '../api/client'
 
-
 // Property information received from backend
 interface Property {
   id: number
@@ -52,7 +51,6 @@ interface Property {
   assigned_agent_id: number | null
 }
 
-
 // Property form fields
 interface PropertyForm {
   title: string
@@ -71,7 +69,6 @@ interface PropertyForm {
   assigned_agent_id: string
 }
 
-
 const initialForm: PropertyForm = {
   title: '',
   description: '',
@@ -89,13 +86,9 @@ const initialForm: PropertyForm = {
   assigned_agent_id: '',
 }
 
-
 function PropertiesPage() {
-
-  // Property records
   const [properties, setProperties] = useState<Property[]>([])
 
-  // Loading and messages
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -103,49 +96,35 @@ function PropertiesPage() {
   const [formError, setFormError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
 
-  // Dialog state
   const [openDialog, setOpenDialog] = useState(false)
 
-  // Property being edited
   const [editingProperty, setEditingProperty] =
     useState<Property | null>(null)
 
-  // Form data
   const [form, setForm] = useState<PropertyForm>(initialForm)
 
-
-  // ==================================
-  // FETCH PROPERTIES
-  // ==================================
-
+  // Fetch properties
   async function fetchProperties() {
     try {
       const response = await api.get('/api/properties')
 
       setProperties(response.data)
       setError('')
-
     } catch (error) {
       console.error('Failed to fetch properties:', error)
 
       setError('Unable to load properties. Please try again.')
-
     } finally {
       setIsLoading(false)
     }
   }
-
 
   // Load properties when page opens
   useEffect(() => {
     fetchProperties()
   }, [])
 
-
-  // ==================================
-  // OPEN ADD PROPERTY DIALOG
-  // ==================================
-
+  // Open Add Property dialog
   function handleOpenAddDialog() {
     setEditingProperty(null)
 
@@ -157,11 +136,7 @@ function PropertiesPage() {
     setOpenDialog(true)
   }
 
-
-  // ==================================
-  // OPEN EDIT PROPERTY DIALOG
-  // ==================================
-
+  // Open Edit Property dialog
   function handleOpenEditDialog(property: Property) {
     setEditingProperty(property)
 
@@ -191,11 +166,7 @@ function PropertiesPage() {
     setOpenDialog(true)
   }
 
-
-  // ==================================
-  // CLOSE DIALOG
-  // ==================================
-
+  // Close dialog
   function handleCloseDialog() {
     if (isSaving) return
 
@@ -203,11 +174,7 @@ function PropertiesPage() {
     setFormError('')
   }
 
-
-  // ==================================
-  // HANDLE FORM CHANGES
-  // ==================================
-
+  // Handle form changes
   function handleFormChange(
     field: keyof PropertyForm,
     value: string
@@ -218,11 +185,7 @@ function PropertiesPage() {
     }))
   }
 
-
-  // ==================================
-  // SAVE PROPERTY
-  // ==================================
-
+  // Save property
   async function handleSaveProperty() {
     setFormError('')
     setSuccessMessage('')
@@ -297,16 +260,13 @@ function PropertiesPage() {
       setIsSaving(true)
 
       if (editingProperty) {
-
         await api.put(
           `/api/properties/${editingProperty.id}`,
           propertyData
         )
 
         setSuccessMessage('Property updated successfully.')
-
       } else {
-
         await api.post(
           '/api/properties',
           propertyData
@@ -318,7 +278,6 @@ function PropertiesPage() {
       setOpenDialog(false)
 
       await fetchProperties()
-
     } catch (error: any) {
       console.error('Failed to save property:', error)
 
@@ -326,19 +285,13 @@ function PropertiesPage() {
         error.response?.data?.detail ||
         'Unable to save property. Please try again.'
       )
-
     } finally {
       setIsSaving(false)
     }
   }
 
-
-  // ==================================
-  // DELETE PROPERTY
-  // ==================================
-
+  // Delete property
   async function handleDeleteProperty(property: Property) {
-
     const confirmed = window.confirm(
       `Are you sure you want to delete "${property.title}"?`
     )
@@ -354,7 +307,6 @@ function PropertiesPage() {
       setSuccessMessage('Property deleted successfully.')
 
       await fetchProperties()
-
     } catch (error: any) {
       console.error('Failed to delete property:', error)
 
@@ -365,14 +317,8 @@ function PropertiesPage() {
     }
   }
 
-
-  // ==================================
-  // PAGE UI
-  // ==================================
-
   return (
     <Box>
-
       {/* Page heading */}
       <Box
         sx={{
@@ -385,7 +331,10 @@ function PropertiesPage() {
         }}
       >
         <Box>
-          <Typography variant="h4" fontWeight="bold" mb={1}>
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 'bold', mb: 1 }}
+          >
             Property Management
           </Typography>
 
@@ -403,7 +352,6 @@ function PropertiesPage() {
         </Button>
       </Box>
 
-
       {/* Success message */}
       {successMessage && (
         <Alert
@@ -415,12 +363,13 @@ function PropertiesPage() {
         </Alert>
       )}
 
-
       {/* Property directory */}
       <Card>
         <CardContent>
-
-          <Typography variant="h6" fontWeight="bold" mb={3}>
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 'bold', mb: 3 }}
+          >
             Property Directory
           </Typography>
 
@@ -445,7 +394,6 @@ function PropertiesPage() {
           {!isLoading && !error && (
             <TableContainer>
               <Table>
-
                 <TableHead>
                   <TableRow>
                     <TableCell>Property ID</TableCell>
@@ -463,39 +411,24 @@ function PropertiesPage() {
                 </TableHead>
 
                 <TableBody>
-
                   {properties.map((property) => (
-
                     <TableRow key={property.id}>
+                      <TableCell>{property.id}</TableCell>
 
-                      <TableCell>
-                        {property.id}
-                      </TableCell>
+                      <TableCell>{property.title}</TableCell>
 
-                      <TableCell>
-                        {property.title}
-                      </TableCell>
+                      <TableCell>{property.property_type}</TableCell>
 
-                      <TableCell>
-                        {property.property_type}
-                      </TableCell>
-
-                      <TableCell>
-                        {property.listing_type}
-                      </TableCell>
+                      <TableCell>{property.listing_type}</TableCell>
 
                       <TableCell>
                         {property.currency}{' '}
                         {Number(property.price).toLocaleString()}
                       </TableCell>
 
-                      <TableCell>
-                        {property.bedrooms}
-                      </TableCell>
+                      <TableCell>{property.bedrooms}</TableCell>
 
-                      <TableCell>
-                        {property.bathrooms}
-                      </TableCell>
+                      <TableCell>{property.bathrooms}</TableCell>
 
                       <TableCell>
                         {Number(property.area_sqft).toLocaleString()}
@@ -521,7 +454,6 @@ function PropertiesPage() {
                       </TableCell>
 
                       <TableCell>
-
                         <Tooltip title="Edit property">
                           <IconButton
                             color="primary"
@@ -543,11 +475,8 @@ function PropertiesPage() {
                             <DeleteIcon />
                           </IconButton>
                         </Tooltip>
-
                       </TableCell>
-
                     </TableRow>
-
                   ))}
 
                   {properties.length === 0 && (
@@ -557,16 +486,12 @@ function PropertiesPage() {
                       </TableCell>
                     </TableRow>
                   )}
-
                 </TableBody>
-
               </Table>
             </TableContainer>
           )}
-
         </CardContent>
       </Card>
-
 
       {/* Add / Edit Property Dialog */}
       <Dialog
@@ -575,7 +500,6 @@ function PropertiesPage() {
         fullWidth
         maxWidth="md"
       >
-
         <DialogTitle>
           {editingProperty
             ? 'Edit Property'
@@ -583,7 +507,6 @@ function PropertiesPage() {
         </DialogTitle>
 
         <DialogContent>
-
           <Box
             sx={{
               display: 'flex',
@@ -592,7 +515,6 @@ function PropertiesPage() {
               mt: 1,
             }}
           >
-
             {formError && (
               <Alert severity="error">
                 {formError}
@@ -764,13 +686,10 @@ function PropertiesPage() {
                 )
               }
             />
-
           </Box>
-
         </DialogContent>
 
         <DialogActions sx={{ p: 2 }}>
-
           <Button
             onClick={handleCloseDialog}
             disabled={isSaving}
@@ -789,14 +708,10 @@ function PropertiesPage() {
                 ? 'Update Property'
                 : 'Save Property'}
           </Button>
-
         </DialogActions>
-
       </Dialog>
-
     </Box>
   )
 }
-
 
 export default PropertiesPage

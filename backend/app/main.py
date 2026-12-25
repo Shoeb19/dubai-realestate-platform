@@ -23,6 +23,11 @@ from app.security import (
     create_refresh_token
 )
 
+
+# ==================================
+# EMPLOYEE IMPORTS
+# ==================================
+
 from app.schemas.employee import (
     EmployeeCreate,
     EmployeeUpdate,
@@ -36,7 +41,11 @@ from app.services.employee_service import (
     update_employee
 )
 
-# Property imports
+
+# ==================================
+# PROPERTY IMPORTS
+# ==================================
+
 from app.schemas.property import (
     PropertyCreate,
     PropertyUpdate,
@@ -51,6 +60,62 @@ from app.services.property_service import (
     delete_property
 )
 
+
+# ==================================
+# LEAD IMPORTS
+# ==================================
+
+from app.schemas.lead import (
+    LeadCreate,
+    LeadUpdate,
+    LeadResponse
+)
+
+from app.services.lead_service import (
+    create_lead,
+    get_all_leads,
+    get_lead_by_id,
+    update_lead,
+    delete_lead
+)
+
+
+# ==================================
+# CUSTOMER IMPORTS
+# ==================================
+
+from app.schemas.customer import (
+    CustomerCreate,
+    CustomerUpdate,
+    CustomerResponse
+)
+
+from app.services.customer_service import (
+    create_customer,
+    get_all_customers,
+    get_customer_by_id,
+    update_customer,
+    delete_customer
+)
+
+
+# ==================================
+# AUDIT LOG IMPORTS
+# ==================================
+
+from app.services.audit_service import create_audit_log
+
+
+# ==================================
+# DASHBOARD IMPORTS
+# ==================================
+
+from app.services.dashboard_service import get_dashboard_statistics
+
+
+# ==================================
+# FASTAPI APPLICATION
+# ==================================
 
 app = FastAPI(
     title="Dubai Real Estate Platform API",
@@ -435,7 +500,6 @@ def reactivate_employee_api(
 # PROPERTY MANAGEMENT APIs
 # ==================================
 
-# Create property
 @app.post(
     "/api/properties",
     response_model=PropertyResponse
@@ -450,7 +514,6 @@ def create_property_api(
     return property
 
 
-# Get all properties
 @app.get(
     "/api/properties",
     response_model=list[PropertyResponse]
@@ -462,7 +525,6 @@ def get_properties_api(
     return get_all_properties(db)
 
 
-# Get property by ID
 @app.get(
     "/api/properties/{property_id}",
     response_model=PropertyResponse
@@ -483,7 +545,6 @@ def get_property_api(
     return property
 
 
-# Update property
 @app.put(
     "/api/properties/{property_id}",
     response_model=PropertyResponse
@@ -509,7 +570,6 @@ def update_property_api(
     return property
 
 
-# Delete property
 @app.delete("/api/properties/{property_id}")
 def delete_property_api(
     property_id: int,
@@ -528,3 +588,235 @@ def delete_property_api(
         "message": "Property deleted successfully",
         "property_id": property_id
     }
+
+
+# ==================================
+# LEAD MANAGEMENT APIs
+# ==================================
+
+@app.post(
+    "/api/leads",
+    response_model=LeadResponse
+)
+def create_lead_api(
+    lead_data: LeadCreate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("leads:create"))
+):
+    lead = create_lead(db, lead_data)
+
+    return lead
+
+
+@app.get(
+    "/api/leads",
+    response_model=list[LeadResponse]
+)
+def get_leads_api(
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("leads:read"))
+):
+    return get_all_leads(db)
+
+
+@app.get(
+    "/api/leads/{lead_id}",
+    response_model=LeadResponse
+)
+def get_lead_api(
+    lead_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("leads:read"))
+):
+    lead = get_lead_by_id(db, lead_id)
+
+    if lead is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Lead not found"
+        )
+
+    return lead
+
+
+@app.put(
+    "/api/leads/{lead_id}",
+    response_model=LeadResponse
+)
+def update_lead_api(
+    lead_id: int,
+    lead_data: LeadUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("leads:update"))
+):
+    lead = update_lead(
+        db,
+        lead_id,
+        lead_data
+    )
+
+    if lead is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Lead not found"
+        )
+
+    return lead
+
+
+@app.delete("/api/leads/{lead_id}")
+def delete_lead_api(
+    lead_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("leads:delete"))
+):
+    lead = delete_lead(db, lead_id)
+
+    if lead is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Lead not found"
+        )
+
+    return {
+        "message": "Lead deleted successfully",
+        "lead_id": lead_id
+    }
+
+
+# ==================================
+# CUSTOMER MANAGEMENT APIs
+# ==================================
+
+# Create customer
+@app.post(
+    "/api/customers",
+    response_model=CustomerResponse
+)
+def create_customer_api(
+    customer_data: CustomerCreate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("customers:create"))
+):
+    customer = create_customer(db, customer_data)
+
+    create_audit_log(
+        db=db,
+        user_id=current_user.id,
+        action="CREATE",
+        entity_type="Customer",
+        entity_id=customer.id,
+        details=f"Created customer: {customer.full_name}"
+    )
+
+    return customer
+
+
+# Get all customers
+@app.get(
+    "/api/customers",
+    response_model=list[CustomerResponse]
+)
+def get_customers_api(
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("customers:read"))
+):
+    return get_all_customers(db)
+
+
+# Get customer by ID
+@app.get(
+    "/api/customers/{customer_id}",
+    response_model=CustomerResponse
+)
+def get_customer_api(
+    customer_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("customers:read"))
+):
+    customer = get_customer_by_id(db, customer_id)
+
+    if customer is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Customer not found"
+        )
+
+    return customer
+
+
+# Update customer
+@app.put(
+    "/api/customers/{customer_id}",
+    response_model=CustomerResponse
+)
+def update_customer_api(
+    customer_id: int,
+    customer_data: CustomerUpdate,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("customers:update"))
+):
+    customer = update_customer(
+        db,
+        customer_id,
+        customer_data
+    )
+
+    if customer is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Customer not found"
+        )
+
+    create_audit_log(
+        db=db,
+        user_id=current_user.id,
+        action="UPDATE",
+        entity_type="Customer",
+        entity_id=customer.id,
+        details=f"Updated customer: {customer.full_name}"
+    )
+
+    return customer
+
+
+# Delete customer
+@app.delete("/api/customers/{customer_id}")
+def delete_customer_api(
+    customer_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("customers:delete"))
+):
+    customer = delete_customer(db, customer_id)
+
+    if customer is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Customer not found"
+        )
+
+    create_audit_log(
+        db=db,
+        user_id=current_user.id,
+        action="DELETE",
+        entity_type="Customer",
+        entity_id=customer_id,
+        details=f"Deleted customer ID: {customer_id}"
+    )
+
+    return {
+        "message": "Customer deleted successfully",
+        "customer_id": customer_id
+    }
+
+
+# ==================================
+# DASHBOARD API
+# ==================================
+
+@app.get("/api/dashboard/statistics")
+def dashboard_statistics_api(
+    db: Session = Depends(get_db),
+    current_user=Depends(require_permission("users:read"))
+):
+    return get_dashboard_statistics(db)
