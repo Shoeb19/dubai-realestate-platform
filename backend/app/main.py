@@ -22,7 +22,27 @@ from app.security import (
     create_access_token,
     create_refresh_token
 )
+from app.schemas.customer_interaction import (
+    CustomerInteractionCreate,
+    CustomerInteractionResponse
+)
 
+from app.services.customer_interaction_service import (
+    create_customer_interaction,
+    get_customer_interactions
+)
+import csv
+from io import StringIO
+
+from fastapi.responses import StreamingResponse
+from app.services.customer_service import (
+    create_customer,
+    get_all_customers,
+    get_customer_by_id,
+    update_customer,
+    delete_customer,
+    export_customers
+)
 
 # ==================================
 # EMPLOYEE IMPORTS
@@ -688,7 +708,10 @@ def delete_lead_api(
 # CUSTOMER MANAGEMENT APIs
 # ==================================
 
-# Create customer
+# ==================================
+# CREATE CUSTOMER
+# ==================================
+
 @app.post(
     "/api/customers",
     response_model=CustomerResponse
@@ -698,7 +721,11 @@ def create_customer_api(
     db: Session = Depends(get_db),
     current_user=Depends(require_permission("customers:create"))
 ):
-    customer = create_customer(db, customer_data)
+    customer = create_customer(
+        db,
+        customer_data,
+        current_user
+    )
 
     create_audit_log(
         db=db,
@@ -712,17 +739,125 @@ def create_customer_api(
     return customer
 
 
-# Get all customers
-@app.get(
-    "/api/customers",
-    response_model=list[CustomerResponse]
-)
-def get_customers_api(
-    db: Session = Depends(get_db),
-    current_user=Depends(require_permission("customers:read"))
-):
-    return get_all_customers(db)
+# ==================================
+# CUSTOMER INTERACTION APIs
+# ==================================
 
+# CREATE CUSTOMER INTERACTION
+
+@app.post(
+    "/api/customers/interactions",
+    response_model=CustomerInteractionResponse
+)
+def create_customer_interaction_api(
+    interaction_data: CustomerInteractionCreate,
+    db: Session = Depends(get_db),
+    current_user=Depends(
+        require_permission("customers:create")
+    )
+):
+    interaction = create_customer_interaction(
+        db=db,
+        interaction_data=interaction_data,
+        current_user=current_user
+    )
+
+    if interaction is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Customer not found or access denied"
+        )
+
+    # AUDIT LOG
+    create_audit_log(
+        db=db,
+        user_id=current_user.id,
+        action="CREATE",
+        entity_type="CustomerInteraction",
+        entity_id=interaction.id,
+        details=(
+            f"Recorded {interaction.interaction_type} "
+            f"for customer {interaction.customer_id}"
+        )
+    )
+
+    return interaction
+
+
+# GET CUSTOMER INTERACTION HISTORY
+
+@app.get(
+    "/api/customers/{customer_id}/interactions",
+    response_model=list[CustomerInteractionResponse]
+)
+def get_customer_interactions_api(
+    customer_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(
+        require_permission("customers:read")
+    )
+):
+    interactions = get_customer_interactions(
+        db=db,
+        customer_id=customer_id,
+        current_user=current_user
+    )
+
+    if interactions is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Customer not found or access denied"
+        )
+
+    return interactions
+
+
+# ==================================
+# GET ALL CUSTOMERS
+# SEARCH, FILTERS AND PAGINATION
+# ==================================
+
+@app.get("/api/customers")
+def get_customers_api(
+    search: str = None,
+    customer_type: str = None,
+    status: str = None,
+    page: int = 1,
+    page_size: int = 10,
+    sort_by: str = "newest",
+    db: Session = Depends(get_db),
+    current_user=Depends(
+        require_permission("customers:read")
+    )
+):
+    if page < 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Page must be 1 or greater"
+        )
+
+    if page_size < 1 or page_size > 100:
+        raise HTTPException(
+            status_code=400,
+            detail="Page size must be between 1 and 100"
+        )
+
+    if sort_by not in ["newest", "oldest"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Sort by must be newest or oldest"
+        )
+
+    return get_all_customers(
+        db=db,
+        current_user=current_user,
+        search=search,
+        customer_type=customer_type,
+        status=status,
+        page=page,
+        page_size=page_size,
+        sort_by=sort_by
+    )
 
 # Get customer by ID
 @app.get(
@@ -734,7 +869,11 @@ def get_customer_api(
     db: Session = Depends(get_db),
     current_user=Depends(require_permission("customers:read"))
 ):
-    customer = get_customer_by_id(db, customer_id)
+    customer = get_customer_by_id(
+        db,
+        customer_id,
+        current_user
+    )
 
     if customer is None:
         raise HTTPException(
@@ -743,6 +882,85 @@ def get_customer_api(
         )
 
     return customer
+
+# ==================================
+# EXPORT CUSTOMERS TO CSV
+# ==================================
+
+@app.get("/api/customers/export")
+def export_customers_api(
+    search: str = None,
+    customer_type: str = None,
+    status: str = None,
+    sort_by: str = "newest",
+    db: Session = Depends(get_db),
+    current_user=Depends(
+        require_permission("customers:read")
+    )
+):
+    if sort_by not in ["newest", "oldest"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Sort by must be newest or oldest"
+        )
+
+    customers = export_customers(
+        db=db,
+        current_user=current_user,
+        search=search,
+        customer_type=customer_type,
+        status=status,
+        sort_by=sort_by
+    )
+
+    output = StringIO()
+
+    writer = csv.writer(output)
+
+    # CSV HEADERS
+    writer.writerow([
+        "ID",
+        "Full Name",
+        "Email",
+        "Phone",
+        "Customer Type",
+        "Status",
+        "Address",
+        "City",
+        "Country",
+        "Assigned Agent ID",
+        "Notes",
+        "Created At"
+    ])
+
+    # CUSTOMER DATA
+    for customer in customers:
+        writer.writerow([
+            customer.id,
+            customer.full_name,
+            customer.email,
+            customer.phone,
+            customer.customer_type,
+            customer.status,
+            customer.address,
+            customer.city,
+            customer.country,
+            customer.assigned_agent_id,
+            customer.notes,
+            customer.created_at
+        ])
+
+    output.seek(0)
+
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition":
+                "attachment; filename=customers.csv"
+        }
+    )
+
 
 
 # Update customer
@@ -759,7 +977,8 @@ def update_customer_api(
     customer = update_customer(
         db,
         customer_id,
-        customer_data
+        customer_data,
+        current_user
     )
 
     if customer is None:
@@ -780,6 +999,7 @@ def update_customer_api(
     return customer
 
 
+
 # Delete customer
 @app.delete("/api/customers/{customer_id}")
 def delete_customer_api(
@@ -787,7 +1007,11 @@ def delete_customer_api(
     db: Session = Depends(get_db),
     current_user=Depends(require_permission("customers:delete"))
 ):
-    customer = delete_customer(db, customer_id)
+    customer = delete_customer(
+    db,
+    customer_id,
+    current_user
+)
 
     if customer is None:
         raise HTTPException(

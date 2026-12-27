@@ -1,14 +1,14 @@
 
 import axios, { type InternalAxiosRequestConfig } from "axios";
 
-
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL:
+    import.meta.env.VITE_API_BASE_URL ||
+    "http://127.0.0.1:8000",
   headers: {
     "Content-Type": "application/json",
   },
 });
-
 
 // Store both tokens in memory and localStorage
 let accessToken: string | null =
@@ -17,16 +17,13 @@ let accessToken: string | null =
 let refreshToken: string | null =
   localStorage.getItem("refresh_token");
 
-
 export const hasAccessToken = () => {
   return Boolean(accessToken);
 };
 
-
 export const getRefreshToken = () => {
   return refreshToken;
 };
-
 
 export const setTokens = (
   access: string,
@@ -39,7 +36,6 @@ export const setTokens = (
   localStorage.setItem("refresh_token", refresh);
 };
 
-
 export const clearAccessToken = () => {
   accessToken = null;
   refreshToken = null;
@@ -47,7 +43,6 @@ export const clearAccessToken = () => {
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");
 };
-
 
 // Attach access token to API requests
 api.interceptors.request.use((config) => {
@@ -57,7 +52,6 @@ api.interceptors.request.use((config) => {
 
   return config;
 });
-
 
 // Login API
 export const loginUser = async (
@@ -72,14 +66,12 @@ export const loginUser = async (
   return response.data;
 };
 
-
 // Get currently logged-in user
 export const getCurrentUser = async () => {
   const response = await api.get("/api/auth/me");
 
   return response.data;
 };
-
 
 // Refresh access token automatically when it expires
 let refreshPromise: Promise<string> | null = null;
@@ -137,13 +129,11 @@ api.interceptors.response.use(
         `Bearer ${newAccessToken}`;
 
       return api(originalRequest);
-
     } catch (refreshError) {
       clearAccessToken();
       return Promise.reject(refreshError);
     }
   }
 );
-
 
 export default api;

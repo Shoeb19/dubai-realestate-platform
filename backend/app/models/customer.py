@@ -56,6 +56,11 @@ class Customer(Base):
         "User",
         foreign_keys=[assigned_agent_id]
     )
+    interactions = relationship(
+    "CustomerInteraction",
+    back_populates="customer",
+    cascade="all, delete-orphan"
+)
 
     # Timestamps
     created_at = Column(
